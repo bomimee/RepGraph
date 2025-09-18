@@ -8,13 +8,8 @@
     <icon/>
     <properties>
         <propertyGroup caption="General">
-                <property key="userquestion" type="datasource" isList="true">
-                    <caption>userquestion</caption>
-                    <description />
-                </property>
-
-                <property key="datasource" type="datasource" isList="true">
-                    <caption>Data source</caption>
+                <property key="DIE_REPORT_GRAPH" type="datasource" isList="true">
+                    <caption>DIE_REPORT_GRAPH</caption>
                     <description />
                 </property>
         </propertyGroup>
