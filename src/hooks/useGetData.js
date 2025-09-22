@@ -4,29 +4,57 @@ export default function useGetData({ datasource }) {
     const [data, setData] = useState([]);
 
     useEffect(() => {
-        if (!datasource?.items) return;
+        if (!datasource || datasource.status !== "available") return;
 
         const graphData = [];
+
         datasource.items.forEach(item => {
+            // Mendix Proxy object에서 실제 MxObject 꺼내기
             const symbol = Object.getOwnPropertySymbols(item)[0];
             const mxObject = item[symbol];
-            const attributes = mxObject._jsonData.attributes;
-            console.log("att", attributes);
+            if (!mxObject) return;
 
-            const ylabel = attributes.ROUND_RISKPOINT?.value;
-            const xlabel = attributes.DIE_COUNT_BALL?.value;
-            const isRep = attributes.IS_REP?.value;
+            // 1) 부모 속성
+            const parentX = mxObject.get("DIE_COUNT_BALL");
+            const parentY = mxObject.get("ROUND_RISKPOINT");
+            const parentIsRep = mxObject.get("IS_REP");
 
-            graphData.push({
-                x: xlabel,
-                y: ylabel,
-                fill: isRep ? "#4393FF" : "#898989"
-            });
+            if (parentX != null && parentY != null) {
+                graphData.push({
+                    x: String(parentX), // 문자열로 변환
+                    y: Number(parentY), // 숫자로 변환
+                    fill: parentIsRep ? "#4393FF" : "#898989"
+                });
+            }
+
+            // 2) association children (GUIDs)
+            const childGuids = mxObject.getReferences("MyModule.Parent_Child");
+            if (childGuids && childGuids.length > 0) {
+                mx.data.get({
+                    guids: childGuids,
+                    callback: children => {
+                        children.forEach(child => {
+                            const childX = child.get("DIE_COUNT_BALL");
+                            const childY = child.get("ROUND_RISKPOINT");
+                            const childIsRep = child.get("IS_REP");
+
+                            if (childX != null && childY != null) {
+                                graphData.push({
+                                    x: String(childX),
+                                    y: Number(childY),
+                                    fill: childIsRep ? "#4393FF" : "#898989"
+                                });
+                            }
+                        });
+                        console.log("📊 최종 graphData (부모+자식):", graphData);
+                        setData([...graphData]);
+                    }
+                });
+            } else {
+                console.log("📊 graphData (부모만):", graphData);
+                setData([...graphData]);
+            }
         });
-        console.log("data", data);
-
-        setData(graphData); // 데이터 변환 완료
     }, [datasource]);
-
     return { data };
 }

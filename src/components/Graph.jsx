@@ -24,7 +24,6 @@ export function Graph({ datasource }) {
                 <XAxis dataKey="x" type="category" interval={0} />
                 <YAxis domain={[0, yMax]} ticks={Array.from({ length: yMax / 20 + 1 }, (_, i) => i * 20)} />
                 <Tooltip />
-                <Legend />
                 <Bar
                     dataKey="y"
                     name="x"
